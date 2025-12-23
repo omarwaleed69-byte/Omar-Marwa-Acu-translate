@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <title>ACU TRANSLATE</title>
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(to right, #000000, #ff0000, #ffcc00);
+      font-family: Arial, sans-serif;
+      color: white;
+      text-align: center;
+    }
+
+    img.flag {
+      width: 100px;
+      margin: 10px;
+    }
+
+    h2 {
+      font-size: 3em; /* كبرنا العنوان */
+      margin-bottom: 30px;
+    }
+
+    input[type="text"] {
+      padding: 15px;
+      border: none;
+      border-radius: 10px;
+      width: 70%;
+      font-size: 1.5em; /* كبرنا الخط */
+      margin-bottom: 20px;
+    }
+
+    button {
+      padding: 15px 30px;
+      border: none;
+      border-radius: 10px;
+      background-color: #ffcc00;
+      color: black;
+      cursor: pointer;
+      margin: 10px;
+      font-size: 1.2em; /* كبرنا الخط */
+    }
+
+    button:hover {
+      background-color: #ff9900;
+    }
+
+    #translationResult {
+      margin-top: 30px;
+      font-size: 2em; /* كبرنا النص */
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <!-- علم ألمانيا فوق -->
+  <img src="https://upload.wikimedia.org/wikipedia/en/b/ba/Flag_of_Germany.svg" alt="Germany Flag" class="flag">
+
+  <h2>ACU TRANSLATE</h2>
+  <input type="text" id="wordInput" placeholder="Geben Sie ein Wort ein أدخل كلمة">
+  <div>
+    <button onclick="translateWord()">Übersetzen</button>
+    <button onclick="pronounceTranslated()">Aussprechen</button>
+  </div>
+  <p id="translationResult"></p>
+
+  <!-- علم مصر تحت -->
+  <img src="https://upload.wikimedia.org/wikipedia/commons/f/fe/Flag_of_Egypt.svg" alt="Egypt Flag" class="flag">
+
+  <script>
+    const wordPairs = {
+      "بيت": "Haus", "مدرسة": "Schule", "جامعة": "Universität", "كتاب": "Buch", "قلم": "Stift",
+      "دفتر": "Heft", "طالب": "Student", "معلم": "Lehrer", "طبيب": "Arzt", "مستشفى": "Krankenhaus",
+      "سيارة": "Auto", "طريق": "Straße", "مدينة": "Stadt", "قرية": "Dorf", "بلد": "Land", 
+      "سوق": "Markt", "مطعم": "Restaurant", "فندق": "Hotel", "مطار": "Flughafen", "محطة": "Bahnhof", 
+      "ماء": "Wasser", "طعام": "Essen", "خبز": "Brot", "لحم": "Fleisch", "سمك": "Fisch", 
+      "فاكهة": "Obst", "خضار": "Gemüse", "سكر": "Zucker", "ملح": "Salz", "شاي": "Tee", 
+      "شمس": "Sonne", "قمر": "Mond", "سماء": "Himmel", "أرض": "Erde", "نار": "Feuer", 
+      "هواء": "Luft", "بحر": "Meer", "نهر": "Fluss", "جبل": "Berg", "شجرة": "Baum", 
+      "يوم": "Tag", "ليل": "Nacht", "صباح": "Morgen", "مساء": "Abend", "وقت": "Zeit", 
+      "ساعة": "Uhr", "أسبوع": "Woche", "شهر": "Monat", "سنة": "Jahr", "اليوم": "Heute", 
+      "أب": "Vater", "أم": "Mutter", "أخ": "Bruder", "أخت": "Schwester", "عائلة": "Familie", 
+      "صديق": "Freund", "طفل": "Kind", "رجل": "Mann", "امرأة": "Frau", "ناس": "Menschen"
+    };
+
+    let currentTranslation = "";
+
+    function translateWord() {
+      const input = document.getElementById('wordInput').value.trim();
+      const resultBox = document.getElementById('translationResult');
+
+      if (!input) {
+        resultBox.textContent = "Bitte geben Sie ein Wort ein.";
+        currentTranslation = "";
+        return;
+      }
+
+      const lowerInput = input.toLowerCase();
+
+      if (wordPairs[lowerInput]) {
+        currentTranslation = wordPairs[lowerInput];
+        resultBox.textContent = `"${input}" auf Deutsch lautet: ${currentTranslation}`;
+        return;
+      }
+
+      const found = Object.entries(wordPairs).find(([arb, ger]) => ger === input);
+      if (found) {
+        currentTranslation = found[0];
+        resultBox.textContent = `"${input}" auf Arabisch lautet: ${currentTranslation}`;
+        return;
+      }
+
+      resultBox.textContent = "Übersetzung nicht gefunden.";
+      currentTranslation = "";
+    }
+
+    function pronounceTranslated() {
+      if (!currentTranslation) {
+        alert("Bitte übersetzen Sie zuerst ein Wort.");
+        return;
+      }
+
+      const utterance = new SpeechSynthesisUtterance(currentTranslation);
+      const isArabic = /[\u0600-\u06FF]/.test(currentTranslation);
+      utterance.lang = isArabic ? 'ar-SA' : 'de-DE';
+
+      speechSynthesis.speak(utterance);
+    }
+  </script>
+</body>
+</html>
